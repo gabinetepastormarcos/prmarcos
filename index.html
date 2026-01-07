@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Canal do Cidadão – Pr. Marcos Vinicius Aires</title>
+
+  <!-- SUPABASE -->
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
+    window.supabase = createClient(
+      'https://SEU-PROJETO.supabase.co',
+      'SUA-CHAVE-PUBLICA'
+    )
+  </script>
+
+  <style>
+    :root{
+      --azul:#0B3C5D;--laranja:#F57C00;--cinza:#f2f2f2;--branco:#fff
+    }
+    body{margin:0;font-family:Arial;background:var(--cinza)}
+    header{background:var(--azul);color:#fff;padding:20px;text-align:center}
+    main{padding:20px;max-width:600px;margin:auto}
+    .card{background:#fff;border-radius:10px;padding:20px;margin-bottom:15px}
+    button{width:100%;padding:15px;border:none;border-radius:8px;font-size:16px}
+    .primary{background:var(--laranja);color:#fff}
+    .tipo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    input,textarea,select{width:100%;padding:10px;margin-top:5px;margin-bottom:10px}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+
+<header>
+  <h2>Canal do Cidadão</h2>
+  <p>Vereador Pr. Marcos Vinicius Aires</p>
+</header>
+
+<main>
+
+  <!-- TELA 1 -->
+  <div class="card" id="tela1">
+    <p>Fale diretamente com seu vereador.</p>
+    <button class="primary" onclick="ir(2)">Iniciar Atendimento</button>
+  </div>
+
+  <!-- TELA 2 -->
+  <div class="card hidden" id="tela2">
+    <h3>Tipo de manifestação</h3>
+    <div class="tipo">
+      <button onclick="setTipo('Sugestão')">Sugestão</button>
+      <button onclick="setTipo('Reclamação')">Reclamação</button>
+      <button onclick="setTipo('Denúncia')">Denúncia</button>
+      <button onclick="setTipo('Solicitação')">Solicitação</button>
+      <button onclick="setTipo('Elogio')">Elogio</button>
+    </div>
+  </div>
+
+  <!-- TELA 3 -->
+  <div class="card hidden" id="tela3">
+    <h3>Seus dados</h3>
+    <input id="nome" placeholder="Nome completo">
+    <input id="email" placeholder="E-mail">
+    <input id="telefone" placeholder="Telefone / WhatsApp">
+    <input id="bairro" placeholder="Bairro">
+    <button class="primary" onclick="ir(4)">Continuar</button>
+  </div>
+
+  <!-- TELA 4 -->
+  <div class="card hidden" id="tela4">
+    <h3>Mensagem</h3>
+    <textarea id="mensagem" placeholder="Descreva sua manifestação"></textarea>
+    <input type="file" id="anexos" multiple>
+    <button class="primary" onclick="enviar()">Enviar</button>
+  </div>
+
+  <!-- TELA 5 -->
+  <div class="card hidden" id="tela5">
+    <h3>✔ Enviado!</h3>
+    <p>Sua manifestação foi registrada.</p>
+  </div>
+
+</main>
+
+<script>
+  let tipo = ''
+  function ir(n){document.querySelectorAll('.card').forEach(c=>c.classList.add('hidden'));document.getElementById('tela'+n).classList.remove('hidden')}
+  function setTipo(t){tipo=t;ir(3)}
+
+  async function enviar(){
+    const dados = {
+      tipo,
+      nome: nome.value,
+      email: email.value,
+      telefone: telefone.value,
+      bairro: bairro.value,
+      mensagem: mensagem.value
+    }
+
+    const { data, error } = await supabase.from('manifestacoes').insert([dados]).select()
+
+    if(error){alert('Erro ao enviar');return}
+
+    const id = data[0].id
+    for (let file of anexos.files) {
+      await supabase.storage.from('anexos').upload(`${id}/${file.name}`, file)
+    }
+
+    ir(5)
+  }
+</script>
+
+</body>
+</html>
